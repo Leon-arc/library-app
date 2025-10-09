@@ -9,21 +9,15 @@
 </head>
 
 <body class="min-h-screen bg-slate-950 text-slate-100">
-    <header class="relative isolate overflow-hidden">
-        <svg class="absolute inset-0 -z-10 h-full w-full opacity-40" aria-hidden="true">
-            <defs>
-                <radialGradient id="hero-gradient" cx="50%" cy="50%" r="70%">
-                    <stop offset="0%" stop-color="#0ea5e9" />
-                    <stop offset="40%" stop-color="#6366f1" />
-                    <stop offset="100%" stop-color="#020617" />
-                </radialGradient>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#hero-gradient)" />
-        </svg>
+    <header class="relative isolate overflow-hidden bg-[#061534]">
+        <div class="absolute inset-y-0 right-0 -z-10 hidden w-1/2 bg-[url('/images/library-hero.svg')] bg-cover bg-right-top opacity-70 lg:block"></div>
+        <div class="absolute inset-x-0 top-0 -z-10 h-full bg-[#061534]"></div>
 
         <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-8">
             <a href="{{ route('home') }}" class="flex items-center gap-3 text-sm font-semibold">
-                <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-2xl">📚</span>
+                <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
+                    <x-icon name="book-open" class="h-6 w-6 text-sky-200" />
+                </span>
                 <span>Perpus Digital</span>
             </a>
             <nav class="hidden items-center gap-8 text-sm font-medium text-slate-200 md:flex">
@@ -43,7 +37,8 @@
         </div>
 
         <div class="mx-auto flex max-w-6xl flex-col gap-12 px-6 pb-24 pt-10 lg:flex-row lg:items-center">
-            <div class="lg:w-1/2">
+            <div class="relative overflow-hidden rounded-3xl bg-[#061534] px-6 py-8 lg:w-1/2">
+                <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 bg-[url('/images/library-hero.svg')] bg-contain bg-right-top bg-no-repeat opacity-30 mix-blend-screen"></div>
                 <p class="text-sm uppercase tracking-[0.35em] text-sky-200">Perpustakaan 4.0</p>
                 <h1 class="mt-6 text-4xl font-bold leading-tight text-white sm:text-5xl">
                     Digitalisasi Perpustakaan untuk Pengalaman Literasi yang Lebih Personal
@@ -137,7 +132,9 @@
             <div class="grid gap-8 md:grid-cols-2">
                 <article class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-lg shadow-sky-500/10">
                     <div class="flex items-center gap-4">
-                        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500/20 text-2xl">🗂️</span>
+                        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500/20">
+                            <x-icon name="layers" class="h-7 w-7 text-sky-200" />
+                        </span>
                         <div>
                             <h3 class="text-xl font-semibold text-white">Manajemen Koleksi</h3>
                             <p class="mt-1 text-sm text-slate-300">Kelola stok, kategori, dan status buku dengan validasi otomatis.</p>
@@ -152,7 +149,9 @@
 
                 <article class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-lg shadow-rose-500/10">
                     <div class="flex items-center gap-4">
-                        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/20 text-2xl">🔐</span>
+                        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/20">
+                            <x-icon name="lock-closed" class="h-7 w-7 text-rose-200" />
+                        </span>
                         <div>
                             <h3 class="text-xl font-semibold text-white">Akses Multi-Peran</h3>
                             <p class="mt-1 text-sm text-slate-300">Admin, petugas, dan anggota memiliki pengalaman dashboard yang dipersonalisasi.</p>
@@ -167,7 +166,9 @@
 
                 <article class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-lg shadow-emerald-500/10">
                     <div class="flex items-center gap-4">
-                        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 text-2xl">⚙️</span>
+                        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20">
+                            <x-icon name="cog" class="h-7 w-7 text-emerald-200" />
+                        </span>
                         <div>
                             <h3 class="text-xl font-semibold text-white">Otomatisasi Pintar</h3>
                             <p class="mt-1 text-sm text-slate-300">Pengingat jatuh tempo, penyesuaian stok, dan pelaporan berlangsung otomatis.</p>
@@ -182,7 +183,9 @@
 
                 <article class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-lg shadow-violet-500/10">
                     <div class="flex items-center gap-4">
-                        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/20 text-2xl">🌐</span>
+                        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/20">
+                            <x-icon name="globe" class="h-7 w-7 text-violet-200" />
+                        </span>
                         <div>
                             <h3 class="text-xl font-semibold text-white">Integrasi & API</h3>
                             <p class="mt-1 text-sm text-slate-300">Gunakan endpoint REST untuk menghubungkan sistem sekolah secara menyeluruh.</p>
@@ -252,11 +255,13 @@
     <footer class="border-t border-white/10 bg-slate-950/80">
         <div class="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12 md:flex-row md:items-center md:justify-between">
             <div class="flex items-center gap-3 text-sm text-slate-300">
-                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">📚</span>
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">
+                    <x-icon name="book-open" class="h-5 w-5 text-sky-200" />
+                </span>
                 <span>Perpus Digital • Menyalakan budaya baca Indonesia</span>
             </div>
             <div class="text-xs text-slate-500">
-                Laravel v{{ Illuminate\Foundation\Application::VERSION }} · PHP v{{ PHP_VERSION }}
+                © {{ now()->year }} Perpus Digital
             </div>
         </div>
     </footer>

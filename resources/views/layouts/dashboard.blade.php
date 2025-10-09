@@ -24,16 +24,26 @@
         <header class="border-b border-white/10 backdrop-blur">
             <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
                 <a href="{{ route('home') }}" class="flex items-center gap-2 text-lg font-semibold">
-                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/20 text-sky-300">
-                        📚
+                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/20">
+                        <x-icon name="book-open" class="h-6 w-6 text-sky-300" />
                     </span>
                     <span>Perpus Digital</span>
                 </a>
                 <nav class="hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex">
                     <a href="{{ route('dashboard') }}" class="transition hover:text-white">Dashboard</a>
-                    <a href="{{ url('/api/books') }}" class="transition hover:text-white" target="_blank" rel="noopener">API Buku</a>
-                    <a href="{{ url('/api/categories') }}" class="transition hover:text-white" target="_blank" rel="noopener">API Kategori</a>
-                    <a href="{{ url('/api/borrowings') }}" class="transition hover:text-white" target="_blank" rel="noopener">API Peminjaman</a>
+                    @php $navUser = auth()->user(); @endphp
+                    @if($navUser->isAdmin())
+                    <a href="{{ route('books.index.web') }}" class="transition hover:text-white">Kelola Buku</a>
+                    <a href="{{ route('categories.index.web') }}" class="transition hover:text-white">Kelola Kategori</a>
+                    <a href="{{ route('borrow-requests.index') }}" class="transition hover:text-white">Permintaan Peminjaman</a>
+                    <a href="{{ route('borrowings.history') }}" class="transition hover:text-white">Riwayat Peminjaman</a>
+                    @elseif($navUser->isLibrarian())
+                    <a href="{{ route('books.catalog') }}" class="transition hover:text-white">Daftar Buku</a>
+                    <a href="{{ route('borrowings.member') }}" class="transition hover:text-white">Peminjaman Saya</a>
+                    @else
+                    <a href="{{ route('books.catalog') }}" class="transition hover:text-white">Daftar Buku</a>
+                    <a href="{{ route('borrowings.member') }}" class="transition hover:text-white">Peminjaman Saya</a>
+                    @endif
                 </nav>
                 <div class="flex items-center gap-4">
                     <div class="text-right text-sm">

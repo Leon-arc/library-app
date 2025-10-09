@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -14,6 +16,11 @@ class AuthController extends Controller
     public function create(): View
     {
         return view('auth.login');
+    }
+
+    public function showRegistrationForm(): View
+    {
+        return view('auth.register');
     }
 
     public function store(Request $request): RedirectResponse
@@ -40,6 +47,28 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($key);
+
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard'));
+    }
+
+    public function register(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => 'member',
+        ]);
+
+        Auth::login($user);
 
         $request->session()->regenerate();
 

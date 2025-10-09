@@ -14,14 +14,18 @@ class Book extends Model
     protected $fillable = [
         'title',
         'author',
+        'publisher',
+        'published_year',
         'isbn',
         'stock',
         'description',
         'category_id',
+        'cover_path',
     ];
 
     protected $casts = [
         'stock' => 'integer',
+        'published_year' => 'integer',
     ];
 
     public function category(): BelongsTo
@@ -32,5 +36,10 @@ class Book extends Model
     public function borrowings(): HasMany
     {
         return $this->hasMany(Borrowing::class);
+    }
+
+    public function borrowRequests(): HasMany
+    {
+        return $this->hasMany(BorrowRequest::class);
     }
 }
