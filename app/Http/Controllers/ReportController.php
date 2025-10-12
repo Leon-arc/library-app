@@ -13,7 +13,7 @@ class ReportController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        
+
         abort_unless($user && $user->isAdmin(), 403);
 
         // Get week parameter or default to current week
@@ -44,7 +44,7 @@ class ReportController extends Controller
 
         // Popular books
         $popularBooks = $borrowings->groupBy('book_id')
-            ->map(function($group) {
+            ->map(function ($group) {
                 $book = $group->first()->book;
                 return [
                     'title' => $book->title,
@@ -70,7 +70,7 @@ class ReportController extends Controller
     public function exportPdf(Request $request)
     {
         $user = $request->user();
-        
+
         abort_unless($user && $user->isAdmin(), 403);
 
         $weekOffset = (int) $request->query('week', 0);
@@ -96,7 +96,7 @@ class ReportController extends Controller
             ->take(5);
 
         $popularBooks = $borrowings->groupBy('book_id')
-            ->map(function($group) {
+            ->map(function ($group) {
                 $book = $group->first()->book;
                 return [
                     'title' => $book->title,
