@@ -62,4 +62,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/categories', [CategoryController::class, 'storeWeb'])->name('categories.store.web');
     Route::put('/categories/{category}', [CategoryController::class, 'updateWeb'])->name('categories.update.web');
     Route::delete('/categories/{category}', [CategoryController::class, 'destroyWeb'])->name('categories.destroy.web');
+
+    // Reports routes (Admin only)
+    Route::get('/laporan-peminjaman', [App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
+    Route::get('/laporan-peminjaman/pdf', [App\Http\Controllers\ReportController::class, 'exportPdf'])->name('reports.export-pdf');
 });

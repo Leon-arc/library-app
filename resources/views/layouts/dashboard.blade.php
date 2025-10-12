@@ -22,14 +22,14 @@
         </svg>
 
         <header class="border-b border-white/10 backdrop-blur">
-            <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-                <a href="{{ route('home') }}" class="flex items-center gap-2 text-lg font-semibold">
+            <div class="mx-auto flex max-w-7xl items-center justify-between gap-8 px-6 py-4">
+                <a href="{{ route('home') }}" class="flex items-center gap-2 text-lg font-semibold transition hover:text-sky-300">
                     <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/20">
                         <x-icon name="book-open" class="h-6 w-6 text-sky-300" />
                     </span>
                     <span>Perpus Digital</span>
                 </a>
-                <nav class="hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex">
+                <nav class="hidden flex-1 items-center justify-center gap-6 text-sm font-medium text-slate-300 md:flex">
                     <a href="{{ route('dashboard') }}" class="transition hover:text-white">Dashboard</a>
                     @php $navUser = auth()->user(); @endphp
                     @if($navUser->isAdmin())
@@ -37,6 +37,7 @@
                     <a href="{{ route('categories.index.web') }}" class="transition hover:text-white">Kelola Kategori</a>
                     <a href="{{ route('borrow-requests.index') }}" class="transition hover:text-white">Permintaan Peminjaman</a>
                     <a href="{{ route('borrowings.history') }}" class="transition hover:text-white">Riwayat Peminjaman</a>
+                    <a href="{{ route('reports.index') }}" class="transition hover:text-white">Laporan</a>
                     @elseif($navUser->isLibrarian())
                     <a href="{{ route('books.catalog') }}" class="transition hover:text-white">Daftar Buku</a>
                     <a href="{{ route('borrowings.member') }}" class="transition hover:text-white">Peminjaman Saya</a>
@@ -45,14 +46,14 @@
                     <a href="{{ route('borrowings.member') }}" class="transition hover:text-white">Peminjaman Saya</a>
                     @endif
                 </nav>
-                <div class="flex items-center gap-4">
-                    <div class="text-right text-sm">
+                <div class="flex items-center gap-6">
+                    <div class="hidden text-right text-sm md:block">
                         <div class="font-semibold">{{ auth()->user()->name }}</div>
                         <div class="text-xs capitalize text-slate-400">{{ auth()->user()->role }}</div>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-500/30 transition hover:bg-sky-400">
+                        <button type="submit" class="rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-500/30 transition hover:bg-sky-400">
                             Keluar
                         </button>
                     </form>
