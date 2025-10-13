@@ -23,6 +23,12 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'avatar',
+        'bio',
+        'phone',
+        'is_blacklisted',
+        'banned_at',
+        'ban_reason',
     ];
 
     /**
@@ -42,6 +48,8 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'banned_at' => 'datetime',
+        'is_blacklisted' => 'boolean',
     ];
 
     public function isAdmin(): bool
@@ -59,8 +67,18 @@ class User extends Authenticatable
         return $this->role === 'member';
     }
 
+    public function isBlacklisted(): bool
+    {
+        return (bool) $this->is_blacklisted;
+    }
+
     public function borrowRequests(): HasMany
     {
         return $this->hasMany(BorrowRequest::class);
+    }
+
+    public function borrowings(): HasMany
+    {
+        return $this->hasMany(Borrowing::class);
     }
 }

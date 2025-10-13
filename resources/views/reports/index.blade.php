@@ -46,62 +46,62 @@
     <!-- Stats Cards -->
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
         <div class="rounded-2xl border border-white/10 bg-gradient-to-br from-sky-500/20 via-sky-500/10 to-transparent p-6">
-            <div class="flex items-center justify-between">
-                <div>
+            <div class="flex items-start justify-between gap-4">
+                <div class="flex-1">
                     <p class="text-sm text-slate-300">Total Peminjaman</p>
                     <p class="mt-2 text-3xl font-semibold text-white">{{ $stats['total_borrowings'] }}</p>
                 </div>
-                <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-sky-500/20">
+                <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-sky-500/20">
                     <x-icon name="book-open" class="h-7 w-7 text-sky-300" />
-                </span>
+                </div>
             </div>
         </div>
 
         <div class="rounded-2xl border border-white/10 bg-gradient-to-br from-emerald-500/20 via-emerald-500/10 to-transparent p-6">
-            <div class="flex items-center justify-between">
-                <div>
+            <div class="flex items-start justify-between gap-4">
+                <div class="flex-1">
                     <p class="text-sm text-slate-300">Dikembalikan</p>
                     <p class="mt-2 text-3xl font-semibold text-white">{{ $stats['total_returned'] }}</p>
                 </div>
-                <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/20">
+                <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-500/20">
                     <x-icon name="check-circle" class="h-7 w-7 text-emerald-300" />
-                </span>
+                </div>
             </div>
         </div>
 
         <div class="rounded-2xl border border-white/10 bg-gradient-to-br from-amber-500/20 via-amber-500/10 to-transparent p-6">
-            <div class="flex items-center justify-between">
-                <div>
+            <div class="flex items-start justify-between gap-4">
+                <div class="flex-1">
                     <p class="text-sm text-slate-300">Masih Dipinjam</p>
                     <p class="mt-2 text-3xl font-semibold text-white">{{ $stats['total_active'] }}</p>
                 </div>
-                <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/20">
+                <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-amber-500/20">
                     <x-icon name="clock" class="h-7 w-7 text-amber-300" />
-                </span>
+                </div>
             </div>
         </div>
 
         <div class="rounded-2xl border border-white/10 bg-gradient-to-br from-rose-500/20 via-rose-500/10 to-transparent p-6">
-            <div class="flex items-center justify-between">
-                <div>
+            <div class="flex items-start justify-between gap-4">
+                <div class="flex-1">
                     <p class="text-sm text-slate-300">Terlambat</p>
                     <p class="mt-2 text-3xl font-semibold text-white">{{ $stats['total_late'] }}</p>
                 </div>
-                <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-rose-500/20">
+                <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-rose-500/20">
                     <x-icon name="exclamation-triangle" class="h-7 w-7 text-rose-300" />
-                </span>
+                </div>
             </div>
         </div>
 
         <div class="rounded-2xl border border-white/10 bg-gradient-to-br from-violet-500/20 via-violet-500/10 to-transparent p-6">
-            <div class="flex items-center justify-between">
-                <div>
+            <div class="flex items-start justify-between gap-4">
+                <div class="flex-1">
                     <p class="text-sm text-slate-300">Total Denda</p>
                     <p class="mt-2 text-3xl font-semibold text-white">Rp {{ number_format($stats['total_fines'], 0, ',', '.') }}</p>
                 </div>
-                <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/20">
+                <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-violet-500/20">
                     <x-icon name="currency-dollar" class="h-7 w-7 text-violet-300" />
-                </span>
+                </div>
             </div>
         </div>
     </div>

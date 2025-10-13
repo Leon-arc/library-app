@@ -6,6 +6,7 @@ use App\Http\Controllers\BorrowRequestController;
 use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +40,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 
+    // Profile routes
+    Route::get('/profile', [App\Http\Controllers\ProfileController::class, 'show'])->name('profile.show');
+    Route::get('/profile/edit', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/avatar', [App\Http\Controllers\ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
+    Route::delete('/profile/avatar', [App\Http\Controllers\ProfileController::class, 'deleteAvatar'])->name('profile.avatar.delete');
+    Route::put('/profile/password', [App\Http\Controllers\ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
     // Book management routes
     Route::get('/books', [BookController::class, 'indexWeb'])->name('books.index.web');
     Route::post('/books', [BookController::class, 'storeWeb'])->name('books.store.web');
@@ -66,4 +75,12 @@ Route::middleware('auth')->group(function () {
     // Reports routes (Admin only)
     Route::get('/laporan-peminjaman', [App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
     Route::get('/laporan-peminjaman/pdf', [App\Http\Controllers\ReportController::class, 'exportPdf'])->name('reports.export-pdf');
+
+    // Member management (Admin only)
+    Route::prefix('admin/members')->name('admin.members.')->group(function () {
+        Route::get('/', [MemberController::class, 'index'])->name('index');
+        Route::get('/{member}', [MemberController::class, 'show'])->name('show');
+        Route::post('/{member}/ban', [MemberController::class, 'ban'])->name('ban');
+        Route::put('/{member}/unban', [MemberController::class, 'unban'])->name('unban');
+    });
 });

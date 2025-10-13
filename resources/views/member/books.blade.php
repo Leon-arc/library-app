@@ -15,6 +15,69 @@
         </div>
     </div>
 
+    <div class="rounded-2xl border border-white/10 bg-slate-900/60 p-6">
+        <form method="GET" action="{{ route('books.catalog') }}" class="grid gap-4 md:grid-cols-12">
+            <div class="md:col-span-5">
+                <label for="search" class="block text-xs font-semibold uppercase tracking-widest text-slate-400">Cari Buku</label>
+                <div class="relative mt-2">
+                    <x-icon name="magnifying-glass" class="pointer-events-none absolute left-3 top-3 h-5 w-5 text-slate-500" />
+                    <input type="text" id="search" name="q" value="{{ $search }}" placeholder="Judul, penulis, atau penerbit"
+                        class="w-full rounded-xl border border-white/10 bg-slate-800/70 py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/40">
+                </div>
+            </div>
+            <div class="md:col-span-3">
+                <label for="category" class="block text-xs font-semibold uppercase tracking-widest text-slate-400">Kategori</label>
+                <select id="category" name="category" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-800/70 py-2.5 px-3 text-sm text-white focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/40">
+                    <option value="all" {{ $selectedCategory === 'all' ? 'selected' : '' }}>Semua Kategori</option>
+                    @foreach($categories as $category)
+                    <option value="{{ $category->id }}" {{ (string) $selectedCategory === (string) $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="md:col-span-2">
+                <label for="availability" class="block text-xs font-semibold uppercase tracking-widest text-slate-400">Status</label>
+                <select id="availability" name="availability" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-800/70 py-2.5 px-3 text-sm text-white focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/40">
+                    <option value="all" {{ $availability === 'all' ? 'selected' : '' }}>Semua</option>
+                    <option value="available" {{ $availability === 'available' ? 'selected' : '' }}>Tersedia</option>
+                    <option value="out-of-stock" {{ $availability === 'out-of-stock' ? 'selected' : '' }}>Stok Habis</option>
+                </select>
+            </div>
+            <div class="md:col-span-2">
+                <label for="sort" class="block text-xs font-semibold uppercase tracking-widest text-slate-400">Urutkan</label>
+                <select id="sort" name="sort" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-800/70 py-2.5 px-3 text-sm text-white focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/40">
+                    <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }}>Terbaru</option>
+                    <option value="title_asc" {{ $sort === 'title_asc' ? 'selected' : '' }}>Judul A-Z</option>
+                    <option value="title_desc" {{ $sort === 'title_desc' ? 'selected' : '' }}>Judul Z-A</option>
+                    <option value="stock_desc" {{ $sort === 'stock_desc' ? 'selected' : '' }}>Stok Terbanyak</option>
+                    <option value="stock_asc" {{ $sort === 'stock_asc' ? 'selected' : '' }}>Stok Tersedikit</option>
+                </select>
+            </div>
+            <div class="md:col-span-12 flex items-center justify-end gap-3">
+                <a href="{{ route('books.catalog') }}" class="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm text-slate-200 transition hover:bg-slate-800/70">
+                    Reset
+                </a>
+                <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-500/30 transition hover:bg-sky-400">
+                    Terapkan
+                </button>
+            </div>
+        </form>
+
+        <div class="mt-6 grid gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-white/10 bg-slate-800/50 p-4 text-sm text-slate-200">
+                <p class="text-xs uppercase tracking-widest text-slate-400">Total Buku</p>
+                <p class="mt-2 text-xl font-semibold text-white">{{ $availabilitySummary['total'] }}</p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-slate-800/50 p-4 text-sm text-slate-200">
+                <p class="text-xs uppercase tracking-widest text-slate-400">Tersedia</p>
+                <p class="mt-2 text-xl font-semibold text-emerald-300">{{ $availabilitySummary['available'] }}</p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-slate-800/50 p-4 text-sm text-slate-200">
+                <p class="text-xs uppercase tracking-widest text-slate-400">Stok Habis</p>
+                <p class="mt-2 text-xl font-semibold text-rose-300">{{ $availabilitySummary['out_of_stock'] }}</p>
+            </div>
+        </div>
+    </div>
+
     @if($books->count())
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         @foreach($books as $book)

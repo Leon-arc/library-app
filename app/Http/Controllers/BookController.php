@@ -18,7 +18,7 @@ use App\Models\User;
 
 class BookController extends Controller
 {
-    public function indexWeb(): View
+    public function indexWeb(Request $request): View
     {
         $user = auth()->user();
 
@@ -26,17 +26,145 @@ class BookController extends Controller
             abort(403);
         }
 
-        $books = Book::with('category')->latest()->paginate(12);
+        $search = trim((string) $request->query('q', ''));
+        $selectedCategory = $request->query('category', 'all');
+        $availability = $request->query('availability', 'all');
+        $sort = $request->query('sort', 'newest');
+
         $categories = Category::orderBy('name')->get();
 
-        return view('books.index', compact('books', 'categories'));
+        $baseQuery = Book::with('category');
+
+        if ($search !== '') {
+            $baseQuery->where(function ($query) use ($search) {
+                $query->where('title', 'like', "%{$search}%")
+                    ->orWhere('author', 'like', "%{$search}%")
+                    ->orWhere('isbn', 'like', "%{$search}%");
+            });
+        }
+
+        if ($selectedCategory !== 'all' && $selectedCategory !== null) {
+            $baseQuery->where('category_id', $selectedCategory);
+        }
+
+        if ($availability === 'available') {
+            $baseQuery->where('stock', '>', 0);
+        } elseif ($availability === 'out-of-stock') {
+            $baseQuery->where('stock', '=', 0);
+        } elseif ($availability === 'low-stock') {
+            $baseQuery->whereBetween('stock', [1, 3]);
+        }
+
+        $summaryQuery = clone $baseQuery;
+
+        $sortedQuery = clone $baseQuery;
+
+        switch ($sort) {
+            case 'title_asc':
+                $sortedQuery->orderBy('title');
+                break;
+            case 'title_desc':
+                $sortedQuery->orderByDesc('title');
+                break;
+            case 'stock_desc':
+                $sortedQuery->orderByDesc('stock')->orderBy('title');
+                break;
+            case 'stock_asc':
+                $sortedQuery->orderBy('stock')->orderBy('title');
+                break;
+            default:
+                $sortedQuery->orderByDesc('created_at');
+                break;
+        }
+
+        $books = $sortedQuery->paginate(12)->appends($request->query());
+
+        $summary = [
+            'total_books' => (clone $summaryQuery)->count(),
+            'total_stock' => (clone $summaryQuery)->sum('stock'),
+            'available' => (clone $summaryQuery)->where('stock', '>', 0)->count(),
+            'out_of_stock' => (clone $summaryQuery)->where('stock', '=', 0)->count(),
+            'low_stock' => (clone $summaryQuery)->whereBetween('stock', [1, 3])->count(),
+        ];
+
+        return view('books.index', [
+            'books' => $books,
+            'categories' => $categories,
+            'search' => $search,
+            'selectedCategory' => $selectedCategory,
+            'availability' => $availability,
+            'sort' => $sort,
+            'summary' => $summary,
+        ]);
     }
 
-    public function catalog(): View
+    public function catalog(Request $request): View
     {
-        $books = Book::with('category')->latest()->paginate(12);
+        $search = trim((string) $request->query('q', ''));
+        $selectedCategory = $request->query('category', 'all');
+        $availability = $request->query('availability', 'all');
+        $sort = $request->query('sort', 'newest');
 
-        return view('member.books', compact('books'));
+        $categories = Category::orderBy('name')->get();
+
+        $baseQuery = Book::with('category');
+
+        if ($search !== '') {
+            $baseQuery->where(function ($query) use ($search) {
+                $query->where('title', 'like', "%{$search}%")
+                    ->orWhere('author', 'like', "%{$search}%")
+                    ->orWhere('publisher', 'like', "%{$search}%");
+            });
+        }
+
+        if ($selectedCategory !== 'all' && $selectedCategory !== null) {
+            $baseQuery->where('category_id', $selectedCategory);
+        }
+
+        if ($availability === 'available') {
+            $baseQuery->where('stock', '>', 0);
+        } elseif ($availability === 'out-of-stock') {
+            $baseQuery->where('stock', '=', 0);
+        }
+
+        $summaryQuery = clone $baseQuery;
+        $sortedQuery = clone $baseQuery;
+
+        switch ($sort) {
+            case 'title_asc':
+                $sortedQuery->orderBy('title');
+                break;
+            case 'title_desc':
+                $sortedQuery->orderByDesc('title');
+                break;
+            case 'stock_desc':
+                $sortedQuery->orderByDesc('stock')->orderBy('title');
+                break;
+            case 'stock_asc':
+                $sortedQuery->orderBy('stock')->orderBy('title');
+                break;
+            default:
+                $sortedQuery->orderByDesc('created_at');
+                break;
+        }
+
+        $books = $sortedQuery->paginate(12)->appends($request->query());
+
+        $availabilitySummary = [
+            'total' => (clone $summaryQuery)->count(),
+            'available' => (clone $summaryQuery)->where('stock', '>', 0)->count(),
+            'out_of_stock' => (clone $summaryQuery)->where('stock', '=', 0)->count(),
+        ];
+
+        return view('member.books', [
+            'books' => $books,
+            'categories' => $categories,
+            'search' => $search,
+            'selectedCategory' => $selectedCategory,
+            'availability' => $availability,
+            'sort' => $sort,
+            'availabilitySummary' => $availabilitySummary,
+        ]);
     }
 
     public function showCatalogBook(Book $book): View
