@@ -20,6 +20,7 @@ class MemberController extends Controller
         $role = $request->query('role', 'member');
 
         $members = User::query()
+            ->withCount('borrowings')
             ->where('id', '!=', $admin->id)
             ->when($role !== 'all', fn($query) => $query->where('role', $role))
             ->when($search, function ($query) use ($search) {
@@ -47,6 +48,8 @@ class MemberController extends Controller
         if ($member->id === $admin->id) {
             return redirect()->route('admin.members.index')->with('warning', 'Anda tidak dapat memantau akun Anda sendiri di halaman anggota.');
         }
+
+        $member->loadCount('borrowings');
 
         $borrowingsQuery = Borrowing::with(['book.category'])
             ->where('user_id', $member->id)

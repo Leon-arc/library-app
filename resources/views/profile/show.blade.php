@@ -124,18 +124,62 @@
     <!-- Borrowing Statistics (For Members Only) -->
     <div class="rounded-2xl border border-white/10 bg-slate-900/60 p-6">
         <h2 class="mb-4 text-lg font-semibold text-white">Statistik Peminjaman</h2>
+
+        @php
+        $streakTarget = 3;
+        $streakCount = $user->borrow_streak;
+        $streakProgress = min(100, (int) round(($streakCount / $streakTarget) * 100));
+        $streakWidthClass = 'w-0';
+
+        if ($streakCount >= $streakTarget) {
+        $streakWidthClass = 'w-full';
+        } elseif ($streakCount === 2) {
+        $streakWidthClass = 'w-2/3';
+        } elseif ($streakCount === 1) {
+        $streakWidthClass = 'w-1/3';
+        }
+        @endphp
+
+        <div class="mb-6 rounded-3xl border border-amber-500/20 bg-amber-500/10 p-6 text-amber-100">
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div class="flex items-start gap-3">
+                    <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-200">
+                        <x-icon name="crown" class="h-6 w-6" />
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-xs font-semibold uppercase tracking-widest">Streak Peminjaman</p>
+                        <p class="text-lg font-semibold text-white">{{ $streakCount }} buku berturut-turut</p>
+                        @if($user->hasBorrowStreak())
+                        <p class="text-xs text-amber-100/80">Mantap! Pertahankan streak ini dengan terus membaca buku favoritmu.</p>
+                        @else
+                        <p class="text-xs text-amber-100/80">Pinjam {{ max(0, $streakTarget - $streakCount) }} buku lagi untuk meraih streak pencapaian.</p>
+                        @endif
+                    </div>
+                </div>
+                <div class="w-full md:w-48">
+                    <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-widest text-amber-200">
+                        <span>Kemajuan</span>
+                        <span>{{ $streakProgress }}%</span>
+                    </div>
+                    <div class="mt-2 h-2 rounded-full bg-amber-500/20">
+                        <div class="h-full rounded-full bg-amber-400 transition-all duration-500 {{ $streakWidthClass }}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="grid gap-4 sm:grid-cols-3">
             <div class="rounded-xl border border-white/10 bg-slate-800/50 p-4">
                 <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Total Peminjaman</p>
-                <p class="mt-2 text-2xl font-bold text-white">{{ $user->borrowings()->count() }}</p>
+                <p class="mt-2 text-2xl font-bold text-white">{{ $user->borrowings_count ?? 0 }}</p>
             </div>
             <div class="rounded-xl border border-white/10 bg-slate-800/50 p-4">
                 <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Sedang Dipinjam</p>
-                <p class="mt-2 text-2xl font-bold text-amber-400">{{ $user->borrowings()->whereNull('return_date')->count() }}</p>
+                <p class="mt-2 text-2xl font-bold text-amber-400">{{ $user->active_borrowings_count ?? 0 }}</p>
             </div>
             <div class="rounded-xl border border-white/10 bg-slate-800/50 p-4">
                 <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Sudah Dikembalikan</p>
-                <p class="mt-2 text-2xl font-bold text-emerald-400">{{ $user->borrowings()->whereNotNull('return_date')->count() }}</p>
+                <p class="mt-2 text-2xl font-bold text-emerald-400">{{ $user->returned_borrowings_count ?? 0 }}</p>
             </div>
         </div>
     </div>

@@ -87,6 +87,8 @@ class BorrowingController extends Controller
 
         abort_unless($user && ($user->isMember() || $user->isLibrarian()), 403);
 
+        $user->loadCount('borrowings');
+
         $activeBorrowings = Borrowing::with('book.category')
             ->where('user_id', $user->id)
             ->where('status', 'dipinjam')
@@ -112,6 +114,7 @@ class BorrowingController extends Controller
             ->get();
 
         return view('member.borrowings', [
+            'currentUser' => $user,
             'activeBorrowings' => $activeBorrowings,
             'completedBorrowings' => $completedBorrowings,
             'pendingRequests' => $pendingRequests,
@@ -128,6 +131,14 @@ class BorrowingController extends Controller
             'due_date' => ['required', 'date', 'after_or_equal:borrow_date'],
             'fine' => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        $borrowingUser = User::findOrFail($data['user_id']);
+
+        if ($borrowingUser->isBlacklisted()) {
+            throw ValidationException::withMessages([
+                'user_id' => 'Pengguna sedang diblacklist sehingga tidak dapat meminjam buku.',
+            ]);
+        }
 
         $borrowing = DB::transaction(function () use ($data) {
             $book = Book::query()->whereKey($data['book_id'])->lockForUpdate()->firstOrFail();

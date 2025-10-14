@@ -56,6 +56,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/koleksi-buku', [BookController::class, 'catalog'])->name('books.catalog');
     Route::get('/koleksi-buku/{book}', [BookController::class, 'showCatalogBook'])->name('books.catalog.show');
     Route::post('/koleksi-buku/{book}/borrow', [BookController::class, 'requestBorrow'])->name('books.catalog.borrow');
+    Route::post('/koleksi-buku/{book}/review', [BookController::class, 'storeReview'])->name('books.catalog.review');
     Route::get('/pinjaman-saya', [BorrowingController::class, 'myBorrowings'])->name('borrowings.member');
     Route::post('/borrowings/{borrowing}/return', [BorrowingController::class, 'returnBook'])->name('borrowings.return');
     Route::post('/borrowings/{borrowing}/extend', [BorrowingController::class, 'extend'])->name('borrowings.extend');

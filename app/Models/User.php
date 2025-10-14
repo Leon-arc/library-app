@@ -81,4 +81,23 @@ class User extends Authenticatable
     {
         return $this->hasMany(Borrowing::class);
     }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function getBorrowStreakAttribute(): int
+    {
+        if (array_key_exists('borrowings_count', $this->attributes)) {
+            return (int) $this->attributes['borrowings_count'];
+        }
+
+        return $this->borrowings()->count();
+    }
+
+    public function hasBorrowStreak(): bool
+    {
+        return $this->borrow_streak >= 3;
+    }
 }

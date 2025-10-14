@@ -42,4 +42,18 @@ class Book extends Model
     {
         return $this->hasMany(BorrowRequest::class);
     }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function getAverageRatingAttribute(): float
+    {
+        if (array_key_exists('reviews_avg_rating', $this->attributes)) {
+            return (float) $this->attributes['reviews_avg_rating'];
+        }
+
+        return (float) ($this->reviews()->avg('rating') ?? 0);
+    }
 }

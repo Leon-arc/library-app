@@ -12,12 +12,22 @@ class ProfileController extends Controller
     public function show(Request $request)
     {
         $user = $request->user();
+        $user->loadCount([
+            'borrowings',
+            'borrowings as active_borrowings_count' => fn($query) => $query->whereNull('return_date'),
+            'borrowings as returned_borrowings_count' => fn($query) => $query->whereNotNull('return_date'),
+        ]);
         return view('profile.show', compact('user'));
     }
 
     public function edit(Request $request)
     {
         $user = $request->user();
+        $user->loadCount([
+            'borrowings',
+            'borrowings as active_borrowings_count' => fn($query) => $query->whereNull('return_date'),
+            'borrowings as returned_borrowings_count' => fn($query) => $query->whereNotNull('return_date'),
+        ]);
         return view('profile.edit', compact('user'));
     }
 

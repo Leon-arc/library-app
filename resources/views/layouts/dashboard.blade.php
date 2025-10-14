@@ -33,9 +33,28 @@
                     <a href="{{ route('dashboard') }}" class="transition hover:text-white">Dashboard</a>
                     @php $navUser = auth()->user(); @endphp
                     @if($navUser->isAdmin())
-                    <a href="{{ route('books.index.web') }}" class="transition hover:text-white">Kelola Buku</a>
-                    <a href="{{ route('categories.index.web') }}" class="transition hover:text-white">Kelola Kategori</a>
-                    <a href="{{ route('admin.members.index') }}" class="transition hover:text-white">Kelola Anggota</a>
+                    <div class="relative nav-dropdown">
+                        <button type="button" class="flex items-center gap-1 rounded-lg px-2 py-1 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60" aria-haspopup="menu" aria-expanded="false">
+                            Manajemen
+                            <svg class="h-4 w-4 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="dropdown-menu absolute left-0 top-full z-50 mt-2 hidden w-60 rounded-xl border border-white/10 bg-slate-900/95 py-2 shadow-2xl shadow-sky-900/30 backdrop-blur-xl">
+                            <a href="{{ route('books.index.web') }}" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white">
+                                <x-icon name="book-open" class="h-4 w-4" />
+                                Kelola Buku
+                            </a>
+                            <a href="{{ route('categories.index.web') }}" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white">
+                                <x-icon name="tag" class="h-4 w-4" />
+                                Kelola Kategori
+                            </a>
+                            <a href="{{ route('admin.members.index') }}" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white">
+                                <x-icon name="users" class="h-4 w-4" />
+                                Kelola Anggota
+                            </a>
+                        </div>
+                    </div>
 
                     <!-- Dropdown Peminjaman -->
                     <div class="relative nav-dropdown">
@@ -142,6 +161,7 @@
             });
         });
     </script>
+    @stack('scripts')
 </body>
 
 </html>

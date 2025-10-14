@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Notification;
 use App\Notifications\NewBorrowRequest;
 use App\Models\User;
+use App\Models\Review;
 
 class BookController extends Controller
 {
@@ -33,7 +34,9 @@ class BookController extends Controller
 
         $categories = Category::orderBy('name')->get();
 
-        $baseQuery = Book::with('category');
+        $baseQuery = Book::with('category')
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews');
 
         if ($search !== '') {
             $baseQuery->where(function ($query) use ($search) {
@@ -104,10 +107,14 @@ class BookController extends Controller
         $selectedCategory = $request->query('category', 'all');
         $availability = $request->query('availability', 'all');
         $sort = $request->query('sort', 'newest');
+        $currentUser = $request->user();
+        $isBlacklisted = $currentUser ? $currentUser->isBlacklisted() : false;
 
         $categories = Category::orderBy('name')->get();
 
-        $baseQuery = Book::with('category');
+        $baseQuery = Book::with('category')
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews');
 
         if ($search !== '') {
             $baseQuery->where(function ($query) use ($search) {
@@ -164,13 +171,23 @@ class BookController extends Controller
             'availability' => $availability,
             'sort' => $sort,
             'availabilitySummary' => $availabilitySummary,
+            'isBlacklisted' => $isBlacklisted,
         ]);
     }
 
-    public function showCatalogBook(Book $book): View
+    public function showCatalogBook(Request $request, Book $book): View
     {
-        $book->load(['category']);
+        $book->load([
+            'category',
+            'reviews' => function ($query) {
+                $query->with('user')->latest();
+            },
+        ])
+            ->loadCount('reviews')
+            ->loadAvg('reviews', 'rating');
+
         $relatedBooks = Book::with('category')
+            ->withAvg('reviews', 'rating')
             ->where('category_id', $book->category_id)
             ->where('id', '<>', $book->id)
             ->latest()
@@ -178,15 +195,35 @@ class BookController extends Controller
             ->get();
 
         $pendingRequest = null;
-        if (auth()->check()) {
+        $currentUser = $request->user();
+
+        if ($currentUser) {
             $pendingRequest = BorrowRequest::where('book_id', $book->id)
-                ->where('user_id', auth()->id())
+                ->where('user_id', $currentUser->id)
                 ->where('status', 'pending')
                 ->latest()
                 ->first();
         }
 
-        return view('member.book-detail', compact('book', 'relatedBooks', 'pendingRequest'));
+        $userReview = null;
+        $canReview = false;
+
+        if ($currentUser && $currentUser->isMember()) {
+            $canReview = !$currentUser->isBlacklisted();
+            $userReview = $book->reviews->firstWhere('user_id', $currentUser->id);
+        }
+
+        return view('member.book-detail', [
+            'book' => $book,
+            'relatedBooks' => $relatedBooks,
+            'pendingRequest' => $pendingRequest,
+            'isBlacklisted' => $currentUser ? $currentUser->isBlacklisted() : false,
+            'reviews' => $book->reviews,
+            'reviewsCount' => $book->reviews_count,
+            'averageRating' => $book->reviews_avg_rating ?? 0,
+            'userReview' => $userReview,
+            'canReview' => $canReview,
+        ]);
     }
 
     public function requestBorrow(Request $request, Book $book): RedirectResponse
@@ -194,6 +231,10 @@ class BookController extends Controller
         $user = $request->user();
 
         abort_unless($user && ($user->isMember() || $user->isLibrarian()), 403, 'Hanya anggota atau petugas yang dapat mengajukan peminjaman.');
+
+        if ($user->isBlacklisted()) {
+            return back()->with('error', 'Akun kamu sedang diblacklist sehingga tidak dapat mengajukan peminjaman. Silakan hubungi admin.');
+        }
 
         if ($book->stock < 1) {
             return back()->with('error', 'Stok buku sedang habis. Silakan pilih buku lain.');
@@ -227,6 +268,37 @@ class BookController extends Controller
 
         return redirect()->route('books.catalog.show', $book)
             ->with('success', 'Permintaan peminjaman terkirim. Silakan menunggu persetujuan admin.');
+    }
+
+    public function storeReview(Request $request, Book $book): RedirectResponse
+    {
+        $user = $request->user();
+
+        abort_unless($user && $user->isMember(), 403, 'Hanya anggota yang dapat memberikan ulasan.');
+
+        if ($user->isBlacklisted()) {
+            return redirect()->route('books.catalog.show', $book)
+                ->with('review_error', 'Akun kamu sedang diblacklist sehingga tidak dapat memberikan ulasan.');
+        }
+
+        $validated = $request->validate([
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'comment' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        Review::updateOrCreate(
+            [
+                'book_id' => $book->id,
+                'user_id' => $user->id,
+            ],
+            [
+                'rating' => $validated['rating'],
+                'comment' => $validated['comment'] ?? null,
+            ]
+        );
+
+        return redirect()->route('books.catalog.show', $book)
+            ->with('review_success', 'Terima kasih! Ulasan kamu tersimpan.');
     }
 
     public function index(): JsonResponse

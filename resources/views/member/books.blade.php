@@ -3,6 +3,9 @@
 @section('title', 'Daftar Buku')
 
 @section('content')
+@php
+$isBlacklisted = $isBlacklisted ?? false;
+@endphp
 <div class="space-y-10">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -14,6 +17,18 @@
             <span>{{ $books->total() }} Buku</span>
         </div>
     </div>
+
+    @if($isBlacklisted)
+    <div class="rounded-3xl border border-rose-500/20 bg-rose-500/10 p-5 text-sm text-rose-100">
+        <div class="flex items-start gap-3">
+            <x-icon name="shield-exclamation" class="h-5 w-5 flex-shrink-0 text-rose-200" />
+            <div class="space-y-1">
+                <p class="text-sm font-semibold text-white">Akun kamu sedang diblacklist.</p>
+                <p class="text-xs text-rose-100/80">Selama status ini aktif kamu tidak dapat mengajukan peminjaman buku. Silakan hubungi admin perpustakaan untuk informasi lebih lanjut.</p>
+            </div>
+        </div>
+    </div>
+    @endif
 
     <div class="rounded-2xl border border-white/10 bg-slate-900/60 p-6">
         <form method="GET" action="{{ route('books.catalog') }}" class="grid gap-4 md:grid-cols-12">
@@ -98,6 +113,31 @@
                         </a>
                     </h2>
                     <p class="text-sm text-slate-300">Oleh {{ $book->author }}</p>
+                    @if($book->reviews_count > 0)
+                    @php
+                    $cardAverage = round($book->reviews_avg_rating ?? 0, 1);
+                    $cardFilledStars = (int) floor($cardAverage);
+                    @endphp
+                    <div class="flex items-center gap-2 text-xs text-slate-400">
+                        <div class="flex items-center gap-1">
+                            @foreach(range(1, 5) as $star)
+                            @if($star <= $cardFilledStars)
+                                <svg class="h-4 w-4 text-amber-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12 2.5l2.3 5.58 6.04.44-4.6 3.74 1.45 5.84L12 15.98l-5.19 3.12 1.45-5.84-4.6-3.74 6.04-.44L12 2.5z" />
+                                </svg>
+                                @else
+                                <svg class="h-4 w-4 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                    <path d="M12 2.5l2.3 5.58 6.04.44-4.6 3.74 1.45 5.84L12 15.98l-5.19 3.12 1.45-5.84-4.6-3.74 6.04-.44L12 2.5z" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                @endif
+                                @endforeach
+                        </div>
+                        <span>{{ number_format($cardAverage, 1) }} / 5</span>
+                        <span>({{ $book->reviews_count }} ulasan)</span>
+                    </div>
+                    @else
+                    <div class="text-xs text-slate-500">Belum ada ulasan</div>
+                    @endif
                     @if($book->publisher || $book->published_year)
                     <p class="text-xs text-slate-400">{{ $book->publisher ? 'Penerbit: ' . $book->publisher : '' }}{{ $book->publisher && $book->published_year ? ' • ' : '' }}{{ $book->published_year ? 'Terbit ' . $book->published_year : '' }}</p>
                     @endif

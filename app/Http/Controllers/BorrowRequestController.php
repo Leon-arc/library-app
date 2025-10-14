@@ -59,6 +59,12 @@ class BorrowRequestController extends Controller
             return back()->with('error', 'Permintaan ini sudah diproses sebelumnya.');
         }
 
+        $borrowRequest->loadMissing('user');
+
+        if ($borrowRequest->user && $borrowRequest->user->isBlacklisted()) {
+            return back()->with('error', 'Permintaan ini tidak dapat disetujui karena anggota sedang diblacklist.');
+        }
+
         $validated = $request->validate([
             'due_date' => ['required', 'date', 'after_or_equal:today'],
             'admin_note' => ['nullable', 'string', 'max:500'],
