@@ -45,27 +45,6 @@ $isLibrarian = $currentUser && $currentUser->isLibrarian();
         </div>
     </div>
 
-    @if($currentUser->hasBorrowStreak())
-    <div class="rounded-3xl border border-amber-500/20 bg-amber-500/10 p-6 text-sm text-amber-100">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex items-center gap-3">
-                <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-200">
-                    <x-icon name="crown" class="h-6 w-6" />
-                </div>
-                <div>
-                    <p class="text-xs uppercase tracking-widest">Streak Peminjaman</p>
-                    <p class="text-lg font-semibold text-white">{{ $currentUser->borrow_streak }} buku</p>
-                    <p class="text-xs text-amber-100/80">Teruskan kebiasaan membaca untuk mempertahankan streak kamu!</p>
-                </div>
-            </div>
-            <span class="inline-flex items-center gap-2 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-semibold uppercase tracking-widest">
-                <x-icon name="sparkle" class="h-3.5 w-3.5" />
-                Achiever
-            </span>
-        </div>
-    </div>
-    @endif
-
     @if($pendingRequests->isNotEmpty())
     <section class="space-y-4">
         <div class="flex items-center gap-3 text-sm font-semibold text-amber-200">

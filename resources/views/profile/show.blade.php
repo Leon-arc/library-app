@@ -143,8 +143,9 @@
         <div class="mb-6 rounded-3xl border border-amber-500/20 bg-amber-500/10 p-6 text-amber-100">
             <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div class="flex items-start gap-3">
-                    <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-200">
-                        <x-icon name="crown" class="h-6 w-6" />
+                    <div class="relative inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/20">
+                        <x-icon name="crown" class="pointer-events-none absolute inset-1 text-amber-300" />
+                        <span class="relative text-lg font-bold text-white">{{ $streakCount }}</span>
                     </div>
                     <div class="space-y-1">
                         <p class="text-xs font-semibold uppercase tracking-widest">Streak Peminjaman</p>
