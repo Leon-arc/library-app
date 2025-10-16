@@ -102,12 +102,9 @@
                     </a>
 
                     <!-- Logout Button -->
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-500/30 transition hover:bg-sky-400">
-                            Keluar
-                        </button>
-                    </form>
+                    <a href="{{ route('logout') }}" class="rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-500/30 transition hover:bg-sky-400">
+                        Keluar
+                    </a>
                 </div>
             </div>
         </header>

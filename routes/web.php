@@ -38,7 +38,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+    Route::get('/logout', [AuthController::class, 'destroy'])->name('logout');
 
     // Profile routes
     Route::get('/profile', [App\Http\Controllers\ProfileController::class, 'show'])->name('profile.show');
